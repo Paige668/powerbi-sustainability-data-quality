@@ -1,0 +1,12 @@
+metric_id,metric,standard_unit,category,esrs_topic,lower_is_better
+PROD,Production output,t,Activity,,False
+ELEC,Purchased electricity,kWh,Energy,E1 Climate change,True
+ELEC_REN,Renewable electricity with certificates,kWh,Energy,E1 Climate change,False
+GAS,Natural gas,kWh,Energy,E1 Climate change,True
+DIESEL,"Diesel (site vehicles, generators)",l,Energy,E1 Climate change,True
+WATER,Water withdrawal,m3,Water,E3 Water and marine resources,True
+WASTE_TOT,Total waste,t,Waste,E5 Resource use and circular economy,True
+WASTE_REC,Waste sent to recycling,t,Waste,E5 Resource use and circular economy,False
+WASTE_HAZ,Hazardous waste,t,Waste,E5 Resource use and circular economy,True
+HOURS,Hours worked,h,Social,S1 Own workforce,False
+LTI,Lost-time injuries,count,Social,S1 Own workforce,True

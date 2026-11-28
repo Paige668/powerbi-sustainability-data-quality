@@ -1,0 +1,13 @@
+site_id,site_name,country,region,business_unit
+SE01,Nordpolymer Halmstad,Sweden,Nordics,Sealing Solutions
+SE02,Nordpolymer Värnamo,Sweden,Nordics,Industrial Hoses
+PL01,Nordpolymer Kraków,Poland,Central Europe,Industrial Hoses
+PL02,Nordpolymer Łódź,Poland,Central Europe,Antivibration
+DE01,Nordpolymer Hannover,Germany,Western Europe,Sealing Solutions
+CZ01,Nordpolymer Brno,Czechia,Central Europe,Antivibration
+IT01,Nordpolymer Bergamo,Italy,Southern Europe,Coated Fabrics
+FR01,Nordpolymer Lyon,France,Western Europe,Coated Fabrics
+CN01,Nordpolymer Suzhou,China,Asia,Sealing Solutions
+IN01,Nordpolymer Pune,India,Asia,Industrial Hoses
+MX01,Nordpolymer Querétaro,Mexico,Americas,Antivibration
+BR01,Nordpolymer Curitiba,Brazil,Americas,Coated Fabrics

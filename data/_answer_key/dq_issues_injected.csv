@@ -1,0 +1,73 @@
+site_id,period,metric_id,issue_type,detail
+SE01,2023Q1,,late_submission,"Submitted 2023-05-12, due 2023-04-30"
+SE01,2023Q2,DIESEL,negative_value,Negative consumption
+SE01,2023Q3,WATER,typo_spike,Value 10x the true value (extra digit)
+SE01,2024Q3,PROD,resubmission,v1 and v2 files both present; keep v2 only
+SE01,2025Q4,,late_submission,"Submitted 2026-02-23, due 2026-01-30"
+SE02,2023Q3,WATER,missing_metric,Metric row left out of the template
+SE02,2023Q3,,late_submission,"Submitted 2023-11-17, due 2023-10-30"
+SE02,2024Q3,ELEC,unit_error,Value entered in MWh but unit says kWh (~1000x too low)
+SE02,2024Q4,,late_submission,"Submitted 2025-02-12, due 2025-01-30"
+SE02,2025Q1,HOURS,missing_metric,Metric row left out of the template
+SE02,2025Q3,WASTE_REC,logic_error,Recycled waste greater than total waste
+SE02,2025Q4,DIESEL,typo_spike,Value 10x the true value (extra digit)
+PL01,2025Q4,,late_submission,"Submitted 2026-02-18, due 2026-01-30"
+PL02,2023Q1,,late_submission,"Submitted 2023-05-06, due 2023-04-30"
+PL02,2024Q2,,late_submission,"Submitted 2024-08-03, due 2024-07-30"
+PL02,2024Q3,WATER,typo_spike,Value 10x the true value (extra digit)
+PL02,2025Q1,,late_submission,"Submitted 2025-05-25, due 2025-04-30"
+PL02,2025Q3,WASTE_HAZ,non_numeric,Text 'n/a' in a numeric field
+DE01,2023Q1,DIESEL,typo_spike,Value 10x the true value (extra digit)
+DE01,2023Q2,DIESEL,negative_value,Negative consumption
+DE01,2023Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+DE01,2023Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+DE01,2024Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+DE01,2024Q4,HOURS,missing_metric,Metric row left out of the template
+DE01,2024Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+DE01,2025Q2,ELEC,unit_error,Value entered in MWh but unit says kWh (~1000x too low)
+DE01,2025Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+DE01,2025Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+CZ01,2023Q4,,late_submission,"Submitted 2024-02-10, due 2024-01-30"
+CZ01,2024Q1,WASTE_HAZ,non_numeric,Text 'n/a' in a numeric field
+CZ01,2024Q1,PROD,resubmission,v1 and v2 files both present; keep v2 only
+CZ01,2024Q2,WATER,typo_spike,Value 10x the true value (extra digit)
+CZ01,2024Q4,WASTE_REC,logic_error,Recycled waste greater than total waste
+CZ01,2025Q3,WASTE_HAZ,non_numeric,Text 'n/a' in a numeric field
+IT01,2023Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+IT01,2023Q3,PROD,resubmission,v1 and v2 files both present; keep v2 only
+IT01,2023Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+IT01,2024Q1,ELEC,unit_error,Value entered in MWh but unit says kWh (~1000x too low)
+IT01,2024Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+IT01,2024Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+IT01,2025Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+IT01,2025Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2023Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2023Q4,HOURS,missing_metric,Metric row left out of the template
+FR01,2023Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2024Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2024Q3,PROD,resubmission,v1 and v2 files both present; keep v2 only
+FR01,2024Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2025Q1,DIESEL,negative_value,Negative consumption
+FR01,2025Q2,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+FR01,2025Q4,WATER,typo_spike,Value 10x the true value (extra digit)
+FR01,2025Q4,GAS;WATER,text_number_format,Numbers stored as text with space thousands separator and decimal comma
+CN01,2024Q1,GAS,typo_spike,Value 10x the true value (extra digit)
+CN01,2024Q4,DIESEL,typo_spike,Value 10x the true value (extra digit)
+IN01,2023Q1,,late_submission,"Submitted 2023-05-12, due 2023-04-30"
+IN01,2023Q2,GAS,typo_spike,Value 10x the true value (extra digit)
+IN01,2023Q4,DIESEL,negative_value,Negative consumption
+IN01,2024Q1,,late_submission,"Submitted 2024-05-03, due 2024-04-30"
+IN01,2024Q2,GAS,typo_spike,Value 10x the true value (extra digit)
+IN01,2024Q3,,missing_submission,No file received for this quarter
+IN01,2025Q1,PROD,resubmission,v1 and v2 files both present; keep v2 only
+IN01,2025Q4,,late_submission,"Submitted 2026-02-24, due 2026-01-30"
+MX01,2024Q1,GAS,typo_spike,Value 10x the true value (extra digit)
+MX01,2024Q2,,late_submission,"Submitted 2024-08-17, due 2024-07-30"
+MX01,2024Q3,HOURS,missing_metric,Metric row left out of the template
+MX01,2024Q4,ELEC,unit_error,Value entered in MWh but unit says kWh (~1000x too low)
+MX01,2025Q2,,missing_submission,No file received for this quarter
+MX01,2025Q3,WASTE_HAZ,non_numeric,Text 'n/a' in a numeric field
+BR01,2024Q3,GAS,typo_spike,Value 10x the true value (extra digit)
+BR01,2025Q1,PROD,resubmission,v1 and v2 files both present; keep v2 only
+BR01,2025Q3,HOURS,missing_metric,Metric row left out of the template
+BR01,2025Q4,,late_submission,"Submitted 2026-02-10, due 2026-01-30"

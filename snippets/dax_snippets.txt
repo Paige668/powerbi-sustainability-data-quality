@@ -1,0 +1,160 @@
+DAX snippets
+
+--- 3.1  New table: Modeling > New table, paste the whole block ---
+DimDate =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "Year Quarter", YEAR ( [Date] ) & "Q" & QUARTER ( [Date] ),
+    "YearQuarterNo", YEAR ( [Date] ) * 10 + QUARTER ( [Date] )
+)
+
+=====================================================================
+4.0  Calculated COLUMN on FactMeasurement
+     Data pane: select FactMeasurement > Table tools > New column > paste
+     TRUE = this value was flagged R1/R2/R4 and is left out of the validated totals
+=====================================================================
+dq_excluded =
+VAR s = FactMeasurement[site_id]
+VAR p = FactMeasurement[period]
+VAR m = FactMeasurement[metric_id]
+RETURN
+    NOT ISEMPTY (
+        FILTER (
+            DQ_Issues,
+            DQ_Issues[site_id] = s
+                && DQ_Issues[period] = p
+                && DQ_Issues[metric_id] = m
+                && DQ_Issues[rule_id] IN { "R1", "R2", "R4" }
+        )
+    )
+
+=====================================================================
+4.1  MEASURES: select the _Measures table, Table tools > New measure, paste ONE block, Enter.
+     Do them in this order (later ones use earlier ones).
+=====================================================================
+
+--- M1 ---
+CO2e validated (t) =
+CALCULATE ( SUM ( FactMeasurement[co2e_t] ), FactMeasurement[dq_excluded] = FALSE () )
+
+--- M2 ---
+Scope 1 (t) =
+CALCULATE ( [CO2e validated (t)], FactMeasurement[scope] = "Scope 1" )
+
+--- M3 ---
+Scope 2 LB (t) =
+CALCULATE ( [CO2e validated (t)], FactMeasurement[scope] = "Scope 2" )
+
+--- M4 ---
+Scope 1+2 (t) =
+[Scope 1 (t)] + [Scope 2 LB (t)]
+
+--- M5 ---
+Scope 1+2 unvalidated (t) =
+SUM ( FactMeasurement[co2e_t] )
+
+--- M6 ---
+Production (t) =
+CALCULATE (
+    SUM ( FactMeasurement[value_std] ),
+    FactMeasurement[metric_id] = "PROD",
+    FactMeasurement[dq_excluded] = FALSE ()
+)
+
+--- M7 ---
+Intensity (kg CO2e per t) =
+DIVIDE ( [Scope 1+2 (t)] * 1000, [Production (t)] )
+
+--- M8 ---
+Scope 1+2 YoY % =
+VAR cur = [Scope 1+2 (t)]
+VAR py = CALCULATE ( [Scope 1+2 (t)], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+RETURN
+    IF ( NOT ISBLANK ( py ), DIVIDE ( cur - py, py ) )
+
+--- M9 ---
+Scope 1+2 2023 baseline (t) =
+CALCULATE ( [Scope 1+2 (t)], REMOVEFILTERS ( DimDate ), DimDate[Year] = 2023 )
+
+--- M10 ---
+Scope 1+2 vs 2023 % =
+DIVIDE ( [Scope 1+2 (t)] - [Scope 1+2 2023 baseline (t)], [Scope 1+2 2023 baseline (t)] )
+
+--- M11 ---
+Scope 1+2 target path (t) =
+VAR yr = MAX ( DimDate[Year] )
+VAR chg =
+    LOOKUPVALUE (
+        Targets[target_change_vs_baseline],
+        Targets[kpi], "Scope 1+2 emissions (location-based)"
+    )
+RETURN
+    [Scope 1+2 2023 baseline (t)] * ( 1 + chg * ( yr - 2023 ) / ( 2030 - 2023 ) )
+
+--- M12 ---
+Recycling rate % =
+DIVIDE (
+    CALCULATE ( SUM ( FactMeasurement[value_std] ), FactMeasurement[metric_id] = "WASTE_REC", FactMeasurement[dq_excluded] = FALSE () ),
+    CALCULATE ( SUM ( FactMeasurement[value_std] ), FactMeasurement[metric_id] = "WASTE_TOT", FactMeasurement[dq_excluded] = FALSE () )
+)
+
+--- M13 ---
+Renewable electricity share % =
+DIVIDE (
+    CALCULATE ( SUM ( FactMeasurement[value_std] ), FactMeasurement[metric_id] = "ELEC_REN", FactMeasurement[dq_excluded] = FALSE () ),
+    CALCULATE ( SUM ( FactMeasurement[value_std] ), FactMeasurement[metric_id] = "ELEC", FactMeasurement[dq_excluded] = FALSE () )
+)
+
+--- M14 ---
+Data completeness % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactMeasurement ), NOT ISBLANK ( FactMeasurement[value_std] ) ),
+    COUNTROWS ( FactSubmission ) * COUNTROWS ( DimMetric )
+)
+
+--- M15 ---
+On-time submission % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactSubmission ), FactSubmission[submission_status] = "On time" ),
+    COUNTROWS ( FactSubmission )
+)
+
+--- M16 ---
+Open DQ issues =
+CALCULATE ( COUNTROWS ( DQ_Issues ), DQ_Issues[severity] <> "Info" )
+
+--- M17 ---
+Values excluded from totals =
+CALCULATE ( COUNTROWS ( FactMeasurement ), FactMeasurement[dq_excluded] = TRUE () )
+
+=====================================================================
+4.3  FIX: year-comparison measures return BLANK on total rows (more than one year in context).
+     Click the measure in the Data pane, select ALL text in the formula bar, paste the new version, Enter.
+=====================================================================
+
+--- M8 v2 ---
+Scope 1+2 YoY % =
+VAR cur = [Scope 1+2 (t)]
+VAR py = CALCULATE ( [Scope 1+2 (t)], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+RETURN
+    IF ( HASONEVALUE ( DimDate[Year] ) && NOT ISBLANK ( py ), DIVIDE ( cur - py, py ) )
+
+--- M10 v2 ---
+Scope 1+2 vs 2023 % =
+IF (
+    HASONEVALUE ( DimDate[Year] ),
+    DIVIDE ( [Scope 1+2 (t)] - [Scope 1+2 2023 baseline (t)], [Scope 1+2 2023 baseline (t)] )
+)
+
+--- M11 v2 ---
+Scope 1+2 target path (t) =
+VAR yr = SELECTEDVALUE ( DimDate[Year] )
+VAR chg =
+    LOOKUPVALUE (
+        Targets[target_change_vs_baseline],
+        Targets[kpi], "Scope 1+2 emissions (location-based)"
+    )
+RETURN
+    IF ( NOT ISBLANK ( yr ), [Scope 1+2 2023 baseline (t)] * ( 1 + chg * ( yr - 2023 ) / ( 2030 - 2023 ) ) )

@@ -1,0 +1,88 @@
+Power Query snippets
+Copy one line inside the VM: select it, control+C, then control+V in Power BI.
+
+--- 2.5  SubmissionFiles: custom column "sheet" ---
+Table.PromoteHeaders(Table.Skip(Excel.Workbook([Content]){[Item="Submission", Kind="Sheet"]}[Data], 7), [PromoteAllScalars=true])
+
+--- 2.6a  custom column "value_num"  (text like "2 460 017,0" -> 2460017.0 ; "n/a" -> null) ---
+let t = Text.Replace(Text.Replace(Text.From([value_raw], "en-US"), " ", ""), ",", ".") in try Number.FromText(t, "en-US") otherwise null
+
+--- 2.6b  custom column "parse_status" ---
+if [value_raw] is number then "ok" else if [value_num] <> null then "text_converted" else "non_numeric"
+
+--- 2.6c  custom column "value_std"  (MWh -> kWh) ---
+if [unit] = "MWh" then [value_num] * 1000 else [value_num]
+
+--- 2.6d  custom column "unit_std" ---
+if [unit] = "MWh" then "kWh" else [unit]
+
+=====================================================================
+2.7  Reference tables: in each query's Source step, replace ONLY the quoted path, e.g.
+     "C:\PowerBI_Project\data\reference\sites.csv"   ->   DataFolder & "\reference\sites.csv"
+=====================================================================
+
+--- 2.8a  FactSubmission: custom column "period_start" (also used in 2.9a) ---
+#date(Number.From(Text.Start([period], 4)), (Number.From(Text.End([period], 1)) - 1) * 3 + 1, 1)
+
+--- 2.8b  FactSubmission: custom column "days_late" ---
+if [submitted_date] = null then null else Duration.Days([submitted_date] - [due_date])
+
+--- 2.8c  FactSubmission: custom column "submission_status" ---
+if [submitted_date] = null then "Missing" else if [days_late] > 0 then "Late" else "On time"
+
+--- 2.9a  FactMeasurement: custom column "period_start" ---
+#date(Number.From(Text.Start([period], 4)), (Number.From(Text.End([period], 1)) - 1) * 3 + 1, 1)
+
+--- 2.9b  FactMeasurement: custom column "scope" ---
+if [metric_id] = "ELEC" then "Scope 2" else if [metric_id] = "GAS" or [metric_id] = "DIESEL" then "Scope 1" else null
+
+--- 2.9c  FactMeasurement: custom column "co2e_t"  (grid g/kWh -> t ; fuel kg/unit -> t) ---
+if [metric_id] = "ELEC" then [value_std] * [g_co2_per_kwh] / 1000000 else if [metric_id] = "GAS" or [metric_id] = "DIESEL" then [value_std] * [kg_co2e_per_unit] / 1000 else null
+
+=====================================================================
+2.10  DQ_Issues: Home > New Source > Blank Query > Advanced Editor
+      select ALL lines from "let" to the last "Typed", control+C, paste replacing everything
+=====================================================================
+let
+    // ---------- value-level rules: one row per flagged value ----------
+    M = FactMeasurement,
+    Medians = Table.Group(M, {"site_id", "metric_id"}, {{"median_value", each List.Median(List.RemoveNulls([value_std])), type nullable number}}),
+    Joined = Table.NestedJoin(M, {"site_id", "metric_id"}, Medians, {"site_id", "metric_id"}, "med", JoinKind.LeftOuter),
+    WithMedian = Table.ExpandTableColumn(Joined, "med", {"median_value"}),
+    WithRule = Table.AddColumn(WithMedian, "rule_id", each
+        if [parse_status] = "non_numeric" then "R1"
+        else if [value_std] <> null and [value_std] < 0 then "R2"
+        else if [value_std] <> null and [median_value] <> null and [median_value] > 0
+             and ([value_std] / [median_value] > 3 or [value_std] / [median_value] < 0.33) then "R4"
+        else if [parse_status] = "text_converted" then "R0"
+        else null, type text),
+    MeasIssues = Table.SelectRows(WithRule, each [rule_id] <> null),
+    MeasDetail = Table.AddColumn(MeasIssues, "detail", each
+        "reported " & Text.From([value_raw]) & " " & (if [unit] = null then "" else [unit])
+        & (if [median_value] <> null then " | site median " & Number.ToText([median_value], "N0") else ""), type text),
+    MeasFinal = Table.SelectColumns(MeasDetail, {"site_id", "period", "period_start", "metric_id", "rule_id", "detail"}),
+
+    // ---------- submission-level rules: one row per site and quarter ----------
+    S = FactSubmission,
+    SubIssues = Table.SelectRows(S, each [submission_status] <> "On time"),
+    SubRule = Table.AddColumn(SubIssues, "rule_id", each if [submission_status] = "Missing" then "R6" else "R7", type text),
+    SubDetail = Table.AddColumn(SubRule, "detail", each
+        if [rule_id] = "R6" then "no file received, due " & Date.ToText([due_date], "yyyy-MM-dd")
+        else Text.From([days_late]) & " days late", type text),
+    SubMetric = Table.AddColumn(SubDetail, "metric_id", each null, type text),
+    SubFinal = Table.SelectColumns(SubMetric, {"site_id", "period", "period_start", "metric_id", "rule_id", "detail"}),
+
+    // ---------- combine, name and rate the rules ----------
+    All = Table.Combine({MeasFinal, SubFinal}),
+    Named = Table.AddColumn(All, "rule_name", each
+        if [rule_id] = "R0" then "Number stored as text (auto-fixed)"
+        else if [rule_id] = "R1" then "Non-numeric value"
+        else if [rule_id] = "R2" then "Negative value"
+        else if [rule_id] = "R4" then "Outlier vs site median (>3x or <0.33x)"
+        else if [rule_id] = "R6" then "Missing submission"
+        else "Late submission", type text),
+    Rated = Table.AddColumn(Named, "severity", each
+        if [rule_id] = "R0" then "Info" else if [rule_id] = "R7" then "Medium" else "High", type text),
+    Typed = Table.TransformColumnTypes(Rated, {{"period_start", type date}})
+in
+    Typed
